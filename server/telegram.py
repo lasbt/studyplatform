@@ -10,14 +10,17 @@ from pathlib import Path
 from telethon import TelegramClient
 from telethon.tl.types import PeerChannel
 
-from .settings import BASE_DIR, CONFIG_FILE, MESSAGE_CACHE_SIZE, MESSAGE_TTL_SECONDS
+from .settings import (
+    BASE_DIR, CONFIG_FILE, LEGACY_CONFIG_FILE, MESSAGE_CACHE_SIZE, MESSAGE_TTL_SECONDS,
+)
 from .streaming import RangeStreamer
 
 
 def load_telegram_config() -> dict | None:
     saved = {}
-    if CONFIG_FILE.exists():
-        saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    config_path = CONFIG_FILE if CONFIG_FILE.exists() else LEGACY_CONFIG_FILE
+    if config_path.exists():
+        saved = json.loads(config_path.read_text(encoding="utf-8"))
     api_id = os.environ.get("TG_API_ID") or saved.get("api_id")
     api_hash = os.environ.get("TG_API_HASH") or saved.get("api_hash")
     session = os.environ.get("TG_SESSION") or saved.get("session")

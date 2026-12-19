@@ -21,8 +21,10 @@ related apostillas to their Telegram messages. Keep the product focused on that 
 
 - Never read, print, commit, or expose Telegram credentials or session files.
 - The app must start without JSON files and must not create or modify any JSON file.
-- `aulas_cache.json`, legacy `tg_config.json`, and legacy `progresso.json` are optional read-only
-  inputs. Prefer environment variables for Telegram credentials.
+- `course_catalog.json`, `config.json`, and `progress.json` use English names. Continue accepting
+  legacy `aulas_cache.json`, `tg_config.json`, and `progresso.json` as read-only fallbacks.
+- Telegram credentials remain server-only; prefer environment variables and never return config
+  values or session material to the browser.
 - Playback state belongs in browser `localStorage`; legacy progress may be imported once but never
   written or synchronized by the server.
 - Keep HTTP range requests for videos, resume playback, and show remaining lesson time.

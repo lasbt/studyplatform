@@ -1,19 +1,19 @@
 from .app import app, set_telegram, store
-from .settings import CACHE_FILE, HOST, PORT
+from .settings import HOST, PORT
 from .telegram import TelegramBridge, load_telegram_config
 
 
 def main() -> None:
     store.reload_if_needed(force=True)
     config = load_telegram_config()
-    if config and CACHE_FILE.is_file():
+    if config and store.catalog_available():
         bridge = TelegramBridge(config, store.group_id)
         set_telegram(bridge)
         print("Conectando ao Telegram em segundo plano.")
     elif config:
         print("Catálogo ausente; servidor iniciado sem conexão com Telegram.")
     else:
-        print("Configure TG_API_ID, TG_API_HASH e TG_SESSION para reproduzir mídia.")
+        print("Configure TG_API_ID, TG_API_HASH e TG_SESSION ou use config.json para reproduzir mídia.")
     try:
         from waitress import serve
     except ImportError:

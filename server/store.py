@@ -7,26 +7,44 @@ from .documents import clean_course_documents, link_documents
 
 
 class CourseStore:
-    def __init__(self, cache_path, legacy_progress_path=None):
+    def __init__(
+        self, cache_path, legacy_progress_path=None,
+        fallback_cache_path=None, fallback_legacy_progress_path=None,
+    ):
         self.cache_path = cache_path
         self.legacy_progress_path = legacy_progress_path
+        self.fallback_cache_path = fallback_cache_path
+        self.fallback_legacy_progress_path = fallback_legacy_progress_path
         self.lock = threading.RLock()
         self._mtime = None
+        self._loaded_path = None
         self.courses, self.message_meta = {}, {}
         self.group_id, self.group_name, self.updated_at = 0, "", ""
 
+    def _catalog_path(self):
+        if self.cache_path.is_file() or self.fallback_cache_path is None:
+            return self.cache_path
+        return self.fallback_cache_path
+
+    def catalog_available(self) -> bool:
+        return self.cache_path.is_file() or bool(
+            self.fallback_cache_path and self.fallback_cache_path.is_file()
+        )
+
     def reload_if_needed(self, force: bool = False) -> None:
+        path = self._catalog_path()
         try:
-            modified = self.cache_path.stat().st_mtime
+            modified = path.stat().st_mtime
         except FileNotFoundError:
             with self.lock:
                 self.courses, self.message_meta = {}, {}
                 self.group_id, self.group_name, self.updated_at = 0, "", ""
                 self._mtime = None
+                self._loaded_path = None
             return
-        if not force and modified == self._mtime:
+        if not force and modified == self._mtime and path == self._loaded_path:
             return
-        data = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
         courses, message_meta = {}, {}
         for raw in data.get("cursos", []):
             course_id = str(raw["id"])
@@ -52,6 +70,7 @@ class CourseStore:
             self.group_name = str(data.get("grupo") or "")
             self.updated_at = str(data.get("atualizado_em") or "")
             self._mtime = modified
+            self._loaded_path = path
 
     def list_courses(self) -> dict:
         self.reload_if_needed()
@@ -60,7 +79,7 @@ class CourseStore:
             result = {
                 "grupo": self.group_name,
                 "atualizado_em": self.updated_at,
-                "catalogo_disponivel": self.cache_path.is_file(),
+                "catalogo_disponivel": self.catalog_available(),
                 "cursos": [],
             }
         result["cursos"] = [{
@@ -74,7 +93,8 @@ class CourseStore:
         return result
 
     def legacy_progress(self) -> dict | None:
-        path = self.legacy_progress_path
+        paths = (self.legacy_progress_path, self.fallback_legacy_progress_path)
+        path = next((candidate for candidate in paths if candidate and candidate.is_file()), None)
         if path is None or not path.is_file():
             return None
         try:

@@ -6,3 +6,6 @@ node_modules/
 aulas_cache.json
 progresso.json
 tg_config.json
+course_catalog.json
+progress.json
+config.json

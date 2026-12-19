@@ -71,7 +71,6 @@ class CourseCatalogTests(unittest.TestCase):
             response.close()
             serve = Mock()
             with patch.object(run_module, "store", store), \
-                    patch.object(run_module, "CACHE_FILE", catalog), \
                     patch.object(run_module, "load_telegram_config", return_value=None), \
                     patch.dict(sys.modules, {"waitress": SimpleNamespace(serve=serve)}):
                 run_module.main()
@@ -90,7 +89,9 @@ class CourseCatalogTests(unittest.TestCase):
                 "assistido": {"biology:1": 50},
             }), encoding="utf-8")
             original = legacy.read_bytes()
-            store = CourseStore(catalog, legacy)
+            store = CourseStore(
+                catalog, root / "progress.json", fallback_legacy_progress_path=legacy,
+            )
             with patch.object(app_module, "store", store):
                 response = app_module.app.test_client().get("/api/cursos?legacy=1")
             self.assertEqual(response.status_code, 200)
@@ -164,9 +165,33 @@ class PlayerApplicationTests(unittest.TestCase):
     def test_missing_telegram_credentials_are_optional(self):
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(telegram_module, "CONFIG_FILE", Path(temp) / "missing.json"), \
+                    patch.object(telegram_module, "LEGACY_CONFIG_FILE", Path(temp) / "old-missing.json"), \
                     patch.object(telegram_module, "BASE_DIR", Path(temp)), \
                     patch.dict(os.environ, {}, clear=True):
                 self.assertIsNone(telegram_module.load_telegram_config())
+
+    def test_english_catalog_and_config_names_take_priority_with_legacy_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, old_catalog = root / "course_catalog.json", root / "aulas_cache.json"
+            write_catalog(old_catalog)
+            store = CourseStore(catalog, fallback_cache_path=old_catalog)
+            self.assertEqual(store.list_courses()["cursos"][0]["id"], "biology")
+            primary_data = json.loads(old_catalog.read_text(encoding="utf-8"))
+            primary_data["cursos"][0]["id"] = "english"
+            catalog.write_text(json.dumps(primary_data), encoding="utf-8")
+            self.assertEqual(store.list_courses()["cursos"][0]["id"], "english")
+
+            config, old_config = root / "config.json", root / "tg_config.json"
+            config.write_text(json.dumps({"api_id": 11, "api_hash": "english"}), encoding="utf-8")
+            old_config.write_text(json.dumps({"api_id": 22, "api_hash": "legacy"}), encoding="utf-8")
+            with patch.object(telegram_module, "CONFIG_FILE", config), \
+                    patch.object(telegram_module, "LEGACY_CONFIG_FILE", old_config), \
+                    patch.object(telegram_module, "BASE_DIR", root), \
+                    patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(telegram_module.load_telegram_config()["api_id"], 11)
+                config.unlink()
+                self.assertEqual(telegram_module.load_telegram_config()["api_id"], 22)
 
 
 if __name__ == "__main__":

@@ -3,11 +3,15 @@ import json
 from flask import Flask, Response, request, send_file
 
 from .media import serve_video
-from .settings import CACHE_FILE, LEGACY_PROGRESS_FILE, WEB_DIR
+from .settings import (
+    CACHE_FILE, LEGACY_CACHE_FILE, LEGACY_PROGRESS_FILE, PREVIOUS_PROGRESS_FILE, WEB_DIR,
+)
 from .store import CourseStore
 
 app = Flask(__name__, static_folder=str(WEB_DIR), static_url_path="/static")
-store = CourseStore(CACHE_FILE, LEGACY_PROGRESS_FILE)
+store = CourseStore(
+    CACHE_FILE, LEGACY_PROGRESS_FILE, LEGACY_CACHE_FILE, PREVIOUS_PROGRESS_FILE,
+)
 telegram = None
 
 

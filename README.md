@@ -6,15 +6,17 @@ O app mantém apenas catálogo, player, progresso local e links para as mensagen
 ## Executar
 
 1. Instale as dependências: `pip install -r requirements.txt`.
-2. Opcionalmente, coloque um catálogo somente de leitura em `aulas_cache.json`.
-3. Configure `TG_API_ID`, `TG_API_HASH` e `TG_SESSION` no ambiente ou use o `tg_config.json` existente.
+2. Opcionalmente, coloque um catálogo somente de leitura em `course_catalog.json`.
+3. Configure `TG_API_ID`, `TG_API_HASH` e `TG_SESSION` no ambiente ou no `config.json` local.
 4. Execute `python main.py`. Para hospedagem, defina `HOST=0.0.0.0` e `PORT`.
 
 O servidor inicia mesmo sem arquivos JSON: sem catálogo, mostra uma biblioteca vazia; sem credenciais,
-deixa a reprodução indisponível. O app não cria nem modifica arquivos JSON. Catálogo, configuração
-legada e progresso de versões anteriores são apenas lidos. Se `progresso.json` existir, o navegador
-importa seus dados uma vez para o armazenamento local; depois disso, o servidor não sincroniza progresso.
-As credenciais podem ser fornecidas por variáveis de ambiente.
+deixa a reprodução indisponível. O app não cria nem modifica arquivos JSON. `config.json` é lido
+somente pelo servidor e deve conter `api_id`, `api_hash` e, opcionalmente, `session`; nunca é enviado
+ao navegador. Variáveis de ambiente têm precedência. Os nomes antigos `tg_config.json`,
+`aulas_cache.json` e `progresso.json` continuam sendo aceitos como fallback somente de leitura.
+Se `progress.json` (ou o antigo `progresso.json`) existir, o navegador importa os dados uma vez para
+o armazenamento local; depois disso, o servidor não sincroniza progresso.
 
 ## Uso
 
@@ -39,6 +41,9 @@ para manter o player e o tracking do site, use a reprodução incorporada. Para 
 hospedagem do relay, execute `python main.py` no seu próprio computador.
 O cache de vídeo é limitado a 32 MiB de RAM, conserva blocos recentes para voltar no vídeo e busca
 no máximo 15 segundos adiante. Não há cache em disco para vídeos, nem tráfego de apostilas pelo servidor.
+Não aplicamos gzip/Brotli ao stream: MP4 e PDF já costumam ter compressão interna, então recomprimir
+não entrega redução próxima de 10×, consome CPU e pode interferir nos pedidos HTTP Range usados para
+buscar e retomar o vídeo. Para evitar totalmente o tráfego de vídeo no servidor, abra a mensagem no Telegram.
 
 ## Dados e privacidade
 
