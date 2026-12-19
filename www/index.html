@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>__APP_NAME__</title>
+  <link rel="stylesheet" href="/static/vendor/videojs/video-js.min.css">
+  <link rel="stylesheet" href="/static/player.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/courses">__APP_NAME__</a>
+    <a id="backToCourses" class="back-link" href="/courses" hidden>← Cursos</a>
+  </header>
+
+  <main id="courseLibrary" class="page" hidden>
+    <div class="page-heading">
+      <h1>Videoaulas</h1>
+      <p>Escolha um curso para continuar de onde parou.</p>
+    </div>
+    <div class="library-tools">
+      <input id="courseSearch" type="search" placeholder="Buscar curso" autocomplete="off">
+      <button id="catalogToggle" class="text-button" type="button" hidden>Mostrar todos os cursos</button>
+    </div>
+    <p id="libraryStatus" class="status" role="status" aria-live="polite">Carregando cursos…</p>
+    <div id="courseList" class="course-list"></div>
+  </main>
+
+  <main id="coursePage" class="course-page" hidden>
+    <section class="lesson-column">
+      <p id="courseLabel" class="course-label"></p>
+      <h1 id="lessonTitle" class="lesson-title"></h1>
+      <p id="lessonSection" class="lesson-section"></p>
+      <div class="video-shell">
+        <div id="videoMount"></div>
+        <p id="videoStatus" class="video-status" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="lesson-actions">
+        <button id="previousLesson" type="button">← Anterior</button>
+        <button id="nextLesson" type="button">Próxima →</button>
+        <label><input id="autoNext" type="checkbox"> Reproduzir próxima aula</label>
+        <a id="openTelegram" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir no Telegram</a>
+      </div>
+      <section class="related-materials" aria-labelledby="materialsTitle">
+        <h2 id="materialsTitle">PDFs relacionados</h2>
+        <p id="materialsEmpty" class="status" hidden>Nenhum PDF relacionado a esta aula.</p>
+        <ul id="pdfList"></ul>
+        <div id="pdfPreview"></div>
+      </section>
+    </section>
+
+    <aside class="lesson-list">
+      <div class="lesson-list-heading">
+        <h2 id="sidebarCourseTitle">Aulas</h2>
+        <p id="courseProgress" class="status"></p>
+      </div>
+      <input id="lessonSearch" type="search" placeholder="Buscar aula" autocomplete="off">
+      <div id="lessonGroups"></div>
+    </aside>
+  </main>
+
+  <p id="appError" class="app-error" role="alert" hidden></p>
+
+  <script>window.PLAYER_APP_NAME = __APP_NAME_JS__;</script>
+  <script src="/static/vendor/videojs/video.min.js" defer></script>
+  <script src="/static/vendor/videojs/pt-BR.js" defer></script>
+  <script src="/static/player.js" defer></script>
+</body>
+</html>

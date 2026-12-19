@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+node_modules/
+.pdf_cache/
+*.session
+aulas_cache.json
+progresso.json
+tg_config.json
