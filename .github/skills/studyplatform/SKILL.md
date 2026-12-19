@@ -1,39 +1,45 @@
 ---
 name: studyplatform
-description: Maintain the minimal Studyplatform video and related-PDF player.
+description: Maintain the lightweight Studyplatform Telegram video player.
 ---
 
 # Studyplatform engineering skill
 
-The app has one purpose: list video courses, resume lessons, stream videos from Telegram,
-and open PDFs linked to the selected lesson.
+The app lists video lessons, streams them from Telegram, keeps browser-local progress, and links
+related apostillas directly to the browser's PDF viewer. Keep the product focused on that flow.
 
 ## Architecture
 
-- `server/` is a Flask app. `server/app.py` serves the app shell and media/API routes.
-- `server/store.py` reads `aulas_cache.json` and persists positions/completions in `progresso.json`.
-- `server/telegram.py` streams media from Telegram and manages small video and PDF caches.
-- `server/course_catalog.py` cleans course entries and links PDFs to lessons.
-- `www/index.html`, `www/player.js`, and `www/player.css` implement the plain course list and player.
-- Video.js is vendored in `www/vendor/videojs/`; do not add runtime CDN dependencies.
+- `server/app.py` serves normal course paths, the catalog API, and media endpoints.
+- `server/course_catalog.py` extracts video metadata; `server/documents.py` links related PDFs.
+- `server/store.py` reads the optional catalog without modifying it.
+- `server/telegram.py` connects Telethon; `server/streaming.py` handles bounded ranged streams.
+- `www/app.js` handles navigation/local progress; `www/player.js` initializes local Plyr assets.
+- Plyr assets are vendored in `www/vendor/plyr/`; never add a runtime CDN dependency.
 
-## Data and privacy
+## Data and behavior
 
-- Never read, print, commit, or expose `tg_config.json`, Telegram session files, or credentials.
-- Do not overwrite or reset `progresso.json`, `aulas_cache.json`, or media cache data.
-- This is a single-profile app. It has no login or per-student authorization; do not present it as a
-  shared multi-user service.
-- Keep media errors visible and preserve HTTP range requests for streaming video and PDFs.
-- Keep progress saves local-first and synchronize position no more often than once per minute,
-  except on pause, lesson change, and page exit.
+- Never read, print, commit, or expose Telegram credentials or session files.
+- The app must start without JSON files and must not create or modify any JSON file.
+- `aulas_cache.json`, legacy `tg_config.json`, and legacy `progresso.json` are optional read-only
+  inputs. Prefer environment variables for Telegram credentials.
+- Playback state belongs in browser `localStorage`; legacy progress may be imported once but never
+  written or synchronized by the server.
+- Keep HTTP range requests, resume playback, and show remaining lesson time.
+- Mark completion automatically after playback ends and at least 90% was watched. No completion button.
+- Do not cache PDFs on disk or embed them in the course page; `/document/<id>` streams them inline.
+- This single-profile app has no authentication; never describe it as a safe multi-user service.
+- Keep errors visible and preserve keyboard access, responsive layout, and reduced-motion behavior.
 
 ## Validation
 
 ```bash
 python -m unittest discover -s tests -v
 python -m compileall -q server tests main.py
+node --check www/app.js
 node --check www/player.js
 git diff --check
 ```
 
-Verify direct loads and refreshes on `/courses` and `/courses/<course>/<message>`.
+Verify direct loads and refreshes on `/courses` and `/courses/<course>/<message>`. Confirm that
+running without catalog/config JSON creates no files.
