@@ -67,9 +67,8 @@ def link_documents(videos: list[dict], documents: list[dict]) -> None:
         document_words = _words(document["titulo"])
         document_number = _number(document["titulo"])
         candidates = set(numbered.get(document_number, set())) if document_number is not None else set()
-        if not candidates:
-            for word in document_words:
-                candidates.update(by_word[word])
+        for word in document_words:
+            candidates.update(by_word[word])
         best, best_score = None, 0.0
         for index in sorted(candidates):
             video = videos[index]
@@ -78,7 +77,7 @@ def link_documents(videos: list[dict], documents: list[dict]) -> None:
             denominator = min(len(document_words), len(video_words))
             score = shared / denominator if denominator else 0.0
             if document_number is not None and video.get("num") == document_number:
-                score = max(score, 0.6)
+                score = max(0.3, min(1.0, score + 0.15))
             if score > best_score or (
                 score == best_score and best and
                 abs(video["msg_id"] - document["msg_id"]) < abs(best["msg_id"] - document["msg_id"])

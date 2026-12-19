@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 node_modules/
 *.session
+*.session-journal
 aulas_cache.json
 progresso.json
 tg_config.json

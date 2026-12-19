@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 from server import app as app_module
 from server import run as run_module
 from server import telegram as telegram_module
+from server.documents import link_documents
 from server.media import parse_range
 from server.settings import CHUNK_SIZE
 from server.store import CourseStore
@@ -48,6 +49,16 @@ class CourseCatalogTests(unittest.TestCase):
         self.assertEqual(first["titulo"], "Ciclo celular")
         self.assertEqual(first["apostilas"], [{"msg_id": 2, "titulo": "1. Ciclo celular - Apostila"}])
         self.assertEqual(course["grupos"], [{"titulo": "Aulas 1–2", "inicio": 0, "fim": 2}])
+
+    def test_title_match_wins_over_a_conflicting_lesson_number(self):
+        videos = [
+            {"msg_id": 1, "num": 1, "titulo": "Ciclo celular"},
+            {"msg_id": 2, "num": 2, "titulo": "Membrana plasmática"},
+        ]
+        documents = [{"msg_id": 3, "titulo": "Aula 1 - Membrana plasmática"}]
+        link_documents(videos, documents)
+        self.assertNotIn("apostilas", videos[0])
+        self.assertEqual(videos[1]["apostilas"][0]["msg_id"], 3)
 
     def test_server_runs_without_catalog_and_writes_no_json(self):
         with tempfile.TemporaryDirectory() as temp:
