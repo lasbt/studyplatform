@@ -45,6 +45,8 @@ input[type="search"] { width: min(100%, 360px); min-height: 42px; padding: 9px 1
 .video-status { position: absolute; right: 12px; bottom: 56px; left: 12px; margin: 0; padding: 8px 10px; background: rgb(0 0 0 / 78%); color: white; font-size: 13px; }
 .lesson-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 24px; }
 .lesson-actions button { min-height: 36px; padding: 6px 12px; border: 1px solid #c9cdd2; border-radius: 5px; background: #fff; color: inherit; cursor: pointer; }
+.lesson-actions a { display: inline-flex; min-height: 36px; align-items: center; padding: 6px 12px; border: 1px solid #c9cdd2; border-radius: 5px; color: #205a79; text-decoration: none; }
+.lesson-actions a:hover { background: #f7f9fa; }
 .lesson-actions button:disabled { opacity: .45; cursor: default; }
 .lesson-actions label, .lesson-actions a { font-size: 13px; }
 .lesson-actions label { display: inline-flex; align-items: center; gap: 6px; }

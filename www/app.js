@@ -236,12 +236,20 @@ function updateRemaining(position = currentPosition()) {
     : "O tempo restante será exibido quando o vídeo carregar.";
 }
 
+function telegramMessageUrl(chatId, messageId) {
+  const rawId = String(chatId || "");
+  const channelId = rawId.startsWith("-100") ? rawId.slice(4) : /^\d+$/.test(rawId) ? rawId : "";
+  return /^\d+$/.test(channelId) ? `https://t.me/c/${channelId}/${messageId}` : "";
+}
+
 function renderDocuments(item) {
-  const documents = item.apostilas || [];
+  const documents = (item.apostilas || []).map((document) => ({
+    ...document, url: telegramMessageUrl(state.course.chat, document.msg_id),
+  })).filter((document) => document.url);
   $("documentsSection").hidden = documents.length === 0;
   $("documentsList").innerHTML = documents.map((document) => `<li>
-    <a href="/document/${document.msg_id}" target="_blank" rel="noopener">
-      ${escapeHtml(document.titulo)} <span>Abrir PDF ↗</span>
+    <a href="${escapeHtml(document.url)}" target="_blank" rel="noopener noreferrer">
+      ${escapeHtml(document.titulo)} <span>Abrir mensagem no Telegram ↗</span>
     </a>
   </li>`).join("");
 }
@@ -280,6 +288,9 @@ function renderCurrentLesson(play = false) {
   $("nextLesson").disabled = item.indexInVideos === state.lessons.length - 1;
   $("autoNext").checked = state.autoNext;
   $("remainingTime").textContent = "";
+  const telegramUrl = telegramMessageUrl(course.chat, item.msg_id);
+  $("openTelegram").hidden = !telegramUrl;
+  if (telegramUrl) $("openTelegram").href = telegramUrl;
   renderDocuments(item);
   renderLessonGroups();
   updateCourseProgress();

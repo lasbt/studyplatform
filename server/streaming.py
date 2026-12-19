@@ -12,8 +12,6 @@ from .settings import (
 def prefetch_chunks(total_size: int, duration: int) -> int:
     if total_size <= 0:
         return 0
-    if duration < 0:
-        return 0
     if duration <= 0:
         return min(PREFETCH_WINDOW, PREFETCH_MAX_CHUNKS)
     return min(PREFETCH_MAX_CHUNKS, max(1, (total_size * PREFETCH_SECONDS + duration * CHUNK_SIZE - 1) // (duration * CHUNK_SIZE)))

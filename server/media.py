@@ -32,13 +32,13 @@ def _disposition(filename: str) -> str:
     return f'inline; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename, safe="")}'
 
 
-def serve_media(message_id: int, media_type: str, store, get_bridge):
+def serve_video(message_id: int, store, get_bridge):
     meta = store.get_message_meta(message_id)
-    if not meta or meta["tipo"] != media_type:
-        return Response("Arquivo não encontrado no catálogo.", status=404, mimetype="text/plain")
+    if not meta or meta["tipo"] != "video":
+        return Response("Vídeo não encontrado no catálogo.", status=404, mimetype="text/plain")
     size = int(meta["tamanho"])
     if size <= 0:
-        return Response("Tamanho de arquivo inválido no catálogo.", status=502, mimetype="text/plain")
+        return Response("Tamanho de vídeo inválido no catálogo.", status=502, mimetype="text/plain")
     try:
         bridge = get_bridge()
     except RuntimeError as exc:
@@ -59,15 +59,14 @@ def serve_media(message_id: int, media_type: str, store, get_bridge):
     headers = {
         "Accept-Ranges": "bytes",
         "Content-Length": str(length),
-        "Content-Disposition": _disposition(meta["nome"] + (".pdf" if media_type == "pdf" else ".mp4")),
+        "Content-Disposition": _disposition(meta["nome"] + ".mp4"),
         "Cache-Control": "private, max-age=3600",
     }
     if status == 206:
         headers["Content-Range"] = f"bytes {start}-{end}/{size}"
     if request.method == "HEAD":
         return Response(b"", status=status, mimetype=meta["mime"], headers=headers)
-    duration = meta.get("duracao", 0) if media_type == "video" else -1
     return Response(
-        bridge.stream_range(message_id, start, length, size, duration),
+        bridge.stream_range(message_id, start, length, size, meta["duracao"]),
         status=status, mimetype=meta["mime"], headers=headers, direct_passthrough=True,
     )

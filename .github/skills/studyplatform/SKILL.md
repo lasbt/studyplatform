@@ -6,11 +6,11 @@ description: Maintain the lightweight Studyplatform Telegram video player.
 # Studyplatform engineering skill
 
 The app lists video lessons, streams them from Telegram, keeps browser-local progress, and links
-related apostillas directly to the browser's PDF viewer. Keep the product focused on that flow.
+related apostillas to their Telegram messages. Keep the product focused on that flow.
 
 ## Architecture
 
-- `server/app.py` serves normal course paths, the catalog API, and media endpoints.
+- `server/app.py` serves normal course paths, the catalog API, and the video stream endpoint.
 - `server/course_catalog.py` extracts video metadata; `server/documents.py` links related PDFs.
 - `server/store.py` reads the optional catalog without modifying it.
 - `server/telegram.py` connects Telethon; `server/streaming.py` handles bounded ranged streams.
@@ -25,9 +25,11 @@ related apostillas directly to the browser's PDF viewer. Keep the product focuse
   inputs. Prefer environment variables for Telegram credentials.
 - Playback state belongs in browser `localStorage`; legacy progress may be imported once but never
   written or synchronized by the server.
-- Keep HTTP range requests, resume playback, and show remaining lesson time.
+- Keep HTTP range requests for videos, resume playback, and show remaining lesson time.
 - Mark completion automatically after playback ends and at least 90% was watched. No completion button.
-- Do not cache PDFs on disk or embed them in the course page; `/document/<id>` streams them inline.
+- Never add a PDF relay endpoint: related documents open their Telegram message at `t.me/c/...`.
+- An external Telegram video link bypasses this app's relay but cannot preserve in-player position tracking.
+- Telegram message links require the student to be signed in and authorized for the private channel.
 - This single-profile app has no authentication; never describe it as a safe multi-user service.
 - Keep errors visible and preserve keyboard access, responsive layout, and reduced-motion behavior.
 

@@ -2,7 +2,7 @@ import json
 
 from flask import Flask, Response, request, send_file
 
-from .media import serve_media
+from .media import serve_video
 from .settings import CACHE_FILE, LEGACY_PROGRESS_FILE, WEB_DIR
 from .store import CourseStore
 
@@ -60,9 +60,4 @@ def api_course(course_id: str):
 
 @app.route("/stream/<int:message_id>", methods=["GET", "HEAD"])
 def stream_video(message_id: int):
-    return serve_media(message_id, "video", store, _ready_telegram)
-
-
-@app.route("/document/<int:message_id>", methods=["GET", "HEAD"])
-def stream_document(message_id: int):
-    return serve_media(message_id, "pdf", store, _ready_telegram)
+    return serve_video(message_id, store, _ready_telegram)

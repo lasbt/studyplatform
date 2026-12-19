@@ -38,13 +38,13 @@ class CourseStore:
                 "id": course_id, "titulo": title, "items": videos,
                 "enrolled": raw.get("enrolled") is True,
             }
-            for item in videos + documents:
+            for item in videos:
                 message_meta[item["msg_id"]] = {
                     "tipo": item["tipo"],
                     "nome": item["titulo"],
-                    "mime": item.get("mime") or "video/mp4",
+                    "mime": item["mime"],
                     "tamanho": item["tamanho"],
-                    "duracao": item.get("duracao", 0),
+                    "duracao": item["duracao"],
                 }
         with self.lock:
             self.courses, self.message_meta = courses, message_meta

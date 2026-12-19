@@ -1,7 +1,7 @@
 # Videoaulas
 
 Player pessoal para assistir aulas hospedadas no Telegram e retomar a reprodução no ponto salvo.
-O app mantém apenas catálogo, player, progresso local e links diretos para apostilas relacionadas.
+O app mantém apenas catálogo, player, progresso local e links para as mensagens do Telegram com as apostilas.
 
 ## Executar
 
@@ -24,17 +24,21 @@ As credenciais podem ser fornecidas por variáveis de ambiente.
 - O progresso fica no `localStorage` do navegador e não gera chamadas periódicas nem gravações no servidor.
 - O vídeo é marcado como concluído automaticamente ao terminar após assistir pelo menos 90% dele.
 - O Plyr 3.8.4 é servido localmente de `www/vendor/plyr/`, sem CDN.
-- Uma apostila relacionada abre em uma nova aba no visualizador PDF do navegador por `/document/<id>`.
-  O arquivo é transmitido sob demanda e não é guardado em cache no servidor.
+- Apostilas abrem a mensagem correspondente em `t.me/c/...`; o servidor não baixa nem retransmite PDFs.
+  O Telegram pode exigir que o aluno entre na conta e tenha acesso ao canal.
+- "Abrir mensagem no Telegram" também permite assistir ao vídeo fora do player do site. Nesse caso,
+  o streaming não passa pelo servidor desta aplicação, mas a posição não é acompanhada pelo player.
 
 ## Hospedagem e tráfego
 
-O catálogo e a interface são leves, mas o servidor ainda retransmite o vídeo do Telegram para o
-navegador; essa saída de vídeo nunca terá custo zero em uma hospedagem remota. Não existe uma URL
-Telegram pública, permanente e segura para substituir esse relay de mídias privadas. Para zerar o
-custo de hospedagem, execute `python main.py` no seu próprio computador e acesse a partir dele.
+O player do site ainda retransmite os vídeos do Telegram; essa saída nunca terá custo zero em uma
+hospedagem remota. O link `t.me/c/...` é para a mensagem, não uma URL direta dos bytes do arquivo.
+O Telegram não fornece uma URL pública e permanente para reproduzir mídias privadas diretamente
+num elemento `<video>` sem autenticação. Para evitar o relay, abra a mensagem do vídeo no Telegram;
+para manter o player e o tracking do site, use a reprodução incorporada. Para zerar o custo de
+hospedagem do relay, execute `python main.py` no seu próprio computador.
 O cache de vídeo é limitado a 32 MiB de RAM, conserva blocos recentes para voltar no vídeo e busca
-no máximo 15 segundos adiante. Não há cache em disco para vídeos ou apostilas.
+no máximo 15 segundos adiante. Não há cache em disco para vídeos, nem tráfego de apostilas pelo servidor.
 
 ## Dados e privacidade
 
@@ -44,7 +48,7 @@ publique o servidor de mídia como serviço multiusuário.
 
 ## Estrutura e testes
 
-- `server/`: catálogo somente de leitura, associação simples de apostilas, rotas e streaming Telegram.
+- `server/`: catálogo somente de leitura, associação simples de apostilas, rotas e streaming de vídeo Telegram.
 - `www/`: biblioteca, player e estilos.
 - `.github/skills/studyplatform/SKILL.md`: orientações para futuras alterações por agentes de IA.
 

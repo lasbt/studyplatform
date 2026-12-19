@@ -143,23 +143,17 @@ class PlayerApplicationTests(unittest.TestCase):
         bridge.stream_range.assert_called_once_with(42, 0, 5, 1000, 900)
         response.close()
 
-    def test_document_url_opens_pdf_inline_without_disk_cache(self):
-        store = Mock()
-        store.get_message_meta.return_value = {
-            "tipo": "pdf", "nome": "Apostila", "tamanho": 1000,
-            "mime": "application/pdf", "duracao": 0,
-        }
-        bridge = Mock()
-        bridge.stream_range.return_value = iter([b"%PDF-"])
-        with patch.object(app_module, "store", store), patch.object(app_module, "_ready_telegram", return_value=bridge):
-            response = app_module.app.test_client().get(
-                "/document/42", headers={"Range": "bytes=0-4"}, buffered=False,
-            )
-        self.assertEqual(response.status_code, 206)
-        self.assertEqual(response.mimetype, "application/pdf")
-        self.assertTrue(response.headers["Content-Disposition"].startswith("inline;"))
-        bridge.stream_range.assert_called_once_with(42, 0, 5, 1000, -1)
-        response.close()
+    def test_documents_are_linked_to_telegram_not_proxied_by_the_server(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "catalog.json"
+            write_catalog(path)
+            with patch.object(app_module, "store", CourseStore(path)):
+                client = app_module.app.test_client()
+                course = client.get("/api/curso/biology").get_json()
+                self.assertEqual(course["chat"], 123)
+                self.assertEqual(course["itens"][0]["apostilas"][0]["msg_id"], 2)
+                self.assertEqual(client.get("/document/2").status_code, 404)
+                self.assertEqual(client.get("/stream/2").status_code, 404)
 
     def test_ranges_are_bounded_and_prefetch_is_short(self):
         self.assertIsNone(parse_range("bytes=bad", 100))
